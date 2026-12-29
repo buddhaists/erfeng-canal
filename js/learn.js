@@ -19,7 +19,7 @@ function render() {
   document.querySelectorAll('#learn .tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab)); const el = $('#learn .body'); el.scrollTop = 0; const got = Object.keys(store.quiz).length;
   if (tab === 'know') {
     el.innerHTML = `<h3>收集 ${STATIONS.length} 滴伏流水</h3><p>飛到每一站，完成站點任務就能收集一滴水。目前收集到 ${got} 滴。</p><div class="drops">${STATIONS.map((s, i) => `<button data-i="${i}" class="${store.quiz[s.id] ? 'got' : ''}">${drop}<span>${s.name}</span></button>`).join('')}</div>
-    <h3>三個觀察重點</h3><p>一、比較「豐水期」和「枯水期」：河面、溢流堰和地下水位，哪一個變化最大？</p><p>二、切換「地下剖面」：水依序穿過哪些東西才進入廊道？</p><p>三、看高程剖面圖：為什麼渠道的水面線一定要高於林邊溪、又要低於起點？</p>`;
+    <h3>四個觀察重點</h3><p>一、比較「豐水期」和「枯水期」：河面、溢流堰和地下水位，哪一個變化最大？</p><p>二、切換「地下剖面」：水依序穿過哪些東西才進入廊道？</p><p>三、打開「水銀行模擬」：關掉人工湖補注，播放三年，沿海地區會發生什麼事？</p><p>四、看高程剖面圖：為什麼渠道的水面線一定要高於林邊溪、又要低於起點？</p>`;
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { close(); api.goto(+b.dataset.i, true); });
   } else if (tab === 'belief') {
     el.innerHTML = `<p>這裡沒有標準答案。選出最接近你想法的說法，再和同學交換理由，聽完別人的看法後可以改變選擇。</p>${BELIEFS.map(b => `<h3>${b.q}</h3><div class="opts" data-b="${b.id}">${b.a.map((x, i) => `<button data-v="${i}" class="${store.belief[b.id] === i ? 'sel' : ''}" aria-pressed="${store.belief[b.id] === i}">${x}</button>`).join('')}</div>`).join('')}<h3>寫下我相信的事</h3><textarea id="words" rows="3" maxlength="120" placeholder="我相信水……，因為……">${esc(store.words)}</textarea><p class="note">內容只存在這台裝置的瀏覽器，不會上傳。</p>`;

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>飛越二峰圳｜屏東來義 3D 地景導覽</title>
-<meta name="description" content="以真實地形高程飛越屏東縣來義鄉二峰圳，透視河床下的伏流水、328 公尺地下堰堤與 3,436 公尺導水路，認識百年水利與排灣族部落人文。">
+<title>飛越二峰圳與屏東地下水銀行｜3D 地景導覽</title>
+<meta name="description" content="以真實地形高程飛越屏東縣來義鄉二峰圳，透視河床下的伏流水、328 公尺地下堰堤、3,436 公尺導水路、大潮州人工湖與高屏溪伏流水網，認識百年水利與排灣族部落人文。">
 <meta name="theme-color" content="#12302f">
-<meta property="og:title" content="飛越二峰圳｜屏東來義 3D 地景導覽">
+<meta property="og:title" content="飛越二峰圳與屏東地下水銀行｜3D 地景導覽">
 <meta property="og:description" content="看見河床下的河：百年地下堰堤、排灣族人與水的故事。">
 <meta property="og:type" content="website">
 <link rel="manifest" href="./manifest.json">
@@ -36,9 +36,9 @@
 <header id="top" class="ui">
   <h1>飛越二峰圳</h1>
   <div class="segs">
-    <div class="seg" role="group" aria-label="導覽模式"><button data-mode="auto">自動導覽</button><button data-mode="free">自由探索</button></div>
-    <div class="seg" role="group" aria-label="透視模式"><button data-view="surface">地表實景</button><button data-view="under">地下剖面</button></div>
-    <div class="seg season" role="group" aria-label="水量季節"><button data-season="1">豐水期 25 萬</button><button data-season="0">枯水期 7 萬</button></div>
+    <div class="seg" role="group" aria-label="導覽模式"><button data-mode="auto">自動<s>導覽</s></button><button data-mode="free">自由<s>探索</s></button></div>
+    <div class="seg" role="group" aria-label="透視模式"><button data-view="surface">地表<s>實景</s></button><button data-view="under" title="地下 10–20 公尺含水層剖面透視">地下<em> 10–20 m </em><s>剖面</s></button><button data-view="macro" title="高屏溪伏流水宏觀圖層">流域<s>全景</s></button></div>
+    <div class="seg season" role="group" aria-label="水量季節"><button data-season="1">豐水<s>期</s></button><button data-season="0">枯水<s>期</s></button></div>
   </div>
   <nav class="tools">
     <button id="bPano" title="回到全景"><svg><use href="#i-pano"/></svg><span>全景</span></button>
@@ -54,23 +54,34 @@
 
 <aside id="dash" class="ui" aria-label="即時儀表板">
   <section class="panel water">
-    <h2>水情儀表 <small id="seasonTag"></small></h2>
-    <p class="big"><b id="vFlow">25.0</b><span>萬 m³／日</span></p>
-    <p class="sub"><span id="vCms"></span><span id="vPool"></span></p>
-    <canvas id="cMonth" width="560" height="170" role="img" aria-label="各月份出水量，點選可切換月份"></canvas>
-    <div class="meters">
-      <div><label>地下水位</label><div class="well"><i id="wellFill"></i><em id="wellBed">河床面</em></div><output id="vGw"></output></div>
-      <div class="clr"><label>水質清澈度</label>
-        <div class="bar"><span>伏流水</span><i><b id="bClr"></b></i><output id="vClr"></output></div>
-        <div class="bar river"><span>河面水</span><i><b id="bRiv"></b></i><output id="vRiv"></output></div>
-        <p>濁度與水位為教學模擬值</p></div>
+    <div class="dtabs" role="tablist" aria-label="儀表分頁"><button role="tab" data-dash="cycle">水循環</button><button role="tab" data-dash="gauge">水位水質</button><button role="tab" data-dash="basin">高屏溪</button></div>
+    <div data-pane="cycle">
+      <h2>二峰圳出水 <small class="seasonTag"></small></h2>
+      <p class="big"><b id="vFlow">25.0</b><span>萬 m³／日</span></p>
+      <p class="sub"><span id="vCms"></span><span id="vPool"></span></p>
+      <div class="flows"><div class="in"><label>存水<small>人工湖補注</small></label><i><b id="bIn"></b></i><output id="vIn"></output></div><div class="out"><label>取水<small>二峰圳伏流水</small></label><i><b id="bOut"></b><s title="基本出水約 2 萬噸"></s></i><output id="vOut"></output></div></div>
+      <p class="say" id="vSay"></p>
+      <canvas id="cMonth" width="560" height="170" role="img" aria-label="各月份出水量，點選可切換月份"></canvas>
+      <button class="lnk" id="bCyc">打開水銀行模擬</button>
+    </div>
+    <div data-pane="gauge" hidden>
+      <h2>地底水位與水質 <small class="seasonTag"></small></h2>
+      <canvas id="cJar" width="560" height="196" role="img" aria-label="河水經過砂礫石層前後的濁度對比"></canvas>
+      <div class="wells"><div><label>河床下伏流水位</label><div class="well"><i id="wellFill"></i><em id="wellBed">河床面</em></div><output id="vGw"></output></div><div><label>人工湖區地下水位</label><div class="well lakew"><i id="wellFill2"></i><em>地面</em></div><output id="vGw2"></output></div></div>
+      <p class="say">濁度與水位為教學模擬值，不可引用為監測資料。</p>
+    </div>
+    <div data-pane="basin" hidden>
+      <h2>高屏溪九座伏流水 <small class="seasonTag"></small></h2>
+      <p class="big"><b id="vBas">90</b><span>萬噸／日</span></p><p class="sub"><span id="vBasT"></span></p>
+      <canvas id="cBasin" width="560" height="250" role="img" aria-label="各組設施最大取水能量與枯水期實際量"></canvas>
+      <button class="lnk" id="bBasin">查看九座設施</button>
     </div>
   </section>
   <section class="panel flight">
-    <h2>飛行儀表</h2>
+    <h2>飛行儀表 <button class="lnk sm" id="bProf" aria-pressed="false">切換流域剖面</button></h2>
     <dl><div><dt>海拔</dt><dd id="fAlt"></dd></div><div><dt>離地</dt><dd id="fAgl"></dd></div><div><dt>圳路里程</dt><dd id="fDist"></dd></div><div><dt>航向</dt><dd id="fHead"></dd></div></dl>
     <canvas id="cMap" width="560" height="330" role="img" aria-label="站點雷達小地圖，點選站點可飛往"></canvas>
-    <canvas id="cProf" width="560" height="200" role="img" aria-label="導水路高程剖面"></canvas>
+    <canvas id="cProf" width="560" height="200" role="img" aria-label="高程剖面，可在導水路與整個流域之間切換"></canvas>
   </section>
 </aside>
 
@@ -81,20 +92,20 @@
     <button id="nPrev" aria-label="上一站"><svg><use href="#i-prev"/></svg></button>
     <button id="nPlay" class="pri" aria-label="播放或暫停"><svg><use id="nPlayI" href="#i-play"/></svg></button>
     <button id="nNext" aria-label="下一站"><svg><use href="#i-next"/></svg></button>
-    <button id="nMore" class="txtb">深入閱讀</button><button id="nQuiz" class="txtb">站點任務</button><button id="nGate" class="txtb hot" hidden aria-label="分水控制台"><span>分水控制台</span><b>閘門</b></button>
+    <button id="nMore" class="txtb">深入閱讀</button><button id="nQuiz" class="txtb">站點任務</button><button id="nGate" class="txtb hot" hidden><span></span><b></b></button>
   </div>
 </section>
 
 <section id="card" class="panel" role="dialog" aria-modal="false" aria-labelledby="cardT" hidden><button class="x" aria-label="關閉"><svg><use href="#i-close"/></svg></button><div class="body"></div></section>
-<div id="tip" hidden></div>
+<div id="tip" hidden></div><div id="fade"></div>
 
 <section id="learn" role="dialog" aria-modal="true" aria-label="學習任務" hidden><div class="sheet"><button class="x" aria-label="關閉"><svg><use href="#i-close"/></svg></button><div class="tabs" role="tablist"><button data-tab="know">認知<small>看懂水的路</small></button><button data-tab="belief">信念<small>說出我的看法</small></button><button data-tab="act">行動<small>做一件守水的事</small></button></div><div class="body"></div></div></section>
 
 <section id="intro">
   <div class="in">
-    <p class="kick">屏東縣來義鄉．1923</p>
+    <p class="kick">屏東縣來義鄉．1923 至今</p>
     <h1>飛越二峰圳</h1>
-    <p class="lead">有一條河，藏在河床底下。<br>一百多年前，它被找到了，也被留了下來。</p>
+    <p class="lead">有一條河，藏在河床底下。<br>一百多年前有人找到了它，今天，人們學著把水存回去。</p>
     <div class="go" hidden><button id="goAuto" class="pri">開始自動導覽</button><button id="goFree">自由探索</button></div>
     <div class="load"><i></i><span>正在載入來義的山與溪…</span></div>
     <p class="hint">建議開啟喇叭。拖曳旋轉，滾輪或雙指縮放。</p>

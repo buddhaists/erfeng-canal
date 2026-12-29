@@ -10,16 +10,16 @@ const bin = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u 
 /** 共用 uniform：所有材質讀同一份，切換剖面、季節、風只需改一處 */
 export const U = {
   uTime: { value: 0 }, uX: { value: 0 }, uSeason: { value: 1 }, uSun: { value: new THREE.Vector3(.5, .7, .4) },
-  uW: { value: new THREE.Vector4() }, uPit: { value: new THREE.Vector4(-34, 352, -60, 58) }, uNoise: { value: null }
+  uW: { value: new THREE.Vector4() }, uPit: { value: new THREE.Vector4(-34, 352, -60, 58) }, uPit2: { value: new THREE.Vector4(-2690, -2142, 215, 374) }, uNoise: { value: null }
 };
 export const G = {}; // 地理資料與查詢函式
 
 export async function loadGeo(onStep) {
-  const [geo, near, far] = await Promise.all([fetch('./data/geo.json').then(r => r.json()), bin('./data/near.bin'), bin('./data/far.bin')]);
+  const [geo, near, far, mj, mh, imgM] = await Promise.all([fetch('./data/geo.json').then(r => r.json()), bin('./data/near.bin'), bin('./data/far.bin'), fetch('./data/macro.json').then(r => r.json()), bin('./data/macro.bin'), loadImg('./data/macro.jpg')]);
   onStep?.('高程資料');
   const [imgN, imgF, imgG] = await Promise.all(['near.jpg', 'far.jpg', 'gravel.png'].map(f => loadImg('./data/' + f)));
   onStep?.('衛星影像');
-  Object.assign(G, geo); G.hn = Float32Array.from(near, v => v / geo.near.k); G.hf = Float32Array.from(far, v => v / geo.far.k); G.img = { near: imgN, far: imgF, gravel: imgG };
+  Object.assign(G, geo); G.macro = mj; G.hm = mh; G.imgM = imgM; G.hn = Float32Array.from(near, v => v / geo.near.k); G.hf = Float32Array.from(far, v => v / geo.far.k); G.img = { near: imgN, far: imgF, gravel: imgG };
   const grid = (h, g) => (x, z) => {
     const u = clamp((x - g.x0) / (g.x1 - g.x0) * (g.nx - 1), 0, g.nx - 1.001), v = clamp((z - g.z0) / (g.z1 - g.z0) * (g.nz - 1), 0, g.nz - 1.001);
     const a = u | 0, b = v | 0, f = u - a, k = v - b, i = b * g.nx + a; return lerp(lerp(h[i], h[i + 1], f), lerp(h[i + g.nx], h[i + g.nx + 1], f), k);
@@ -68,16 +68,17 @@ function noiseTex() {
 const tex = (img, srgb = true) => { const t = new THREE.Texture(img); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.needsUpdate = true; return t; };
 
 export const PIT = `
-uniform float uX; uniform vec4 uW; uniform vec4 uPit;
+uniform float uX; uniform vec4 uW; uniform vec4 uPit; uniform vec4 uPit2;
 vec2 wUV(vec2 p){vec2 d=p-uW.xy;return vec2(dot(d,uW.zw),d.x*uW.w-d.y*uW.z);}
 float inPit(vec2 p){vec2 q=wUV(p);float r=smoothstep(0.,.08,uX*1.25-abs(q.x-100.)/330.);
- return step(uPit.x,q.x)*step(q.x,uPit.y)*step(uPit.z,q.y)*step(q.y,uPit.w)*step(.5,r);}`;
+ float b=step(uPit2.x,p.x)*step(p.x,uPit2.y)*step(uPit2.z,p.y)*step(p.y,uPit2.w)*step(.5,uX);
+ return max(b,step(uPit.x,q.x)*step(q.x,uPit.y)*step(uPit.z,q.y)*step(q.y,uPit.w)*step(.5,r));}`;
 
 export function buildTerrain(scene, Q) {
   U.uNoise.value = noiseTex(); const N = G.near, F = G.far, group = new THREE.Group(); scene.add(group);
   const mat = new THREE.MeshLambertMaterial({ map: tex(G.img.near) }); const grav = tex(G.img.gravel, false);
   mat.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uX: U.uX, uW: U.uW, uPit: U.uPit, uNoise: U.uNoise, uGravel: { value: grav }, uSeason: U.uSeason });
+    Object.assign(s.uniforms, { uX: U.uX, uW: U.uW, uPit: U.uPit, uPit2: U.uPit2, uNoise: U.uNoise, uGravel: { value: grav }, uSeason: U.uSeason });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCor;varying float vCor;varying vec3 vWP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCor=aCor;vWP=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCor;varying vec3 vWP;uniform sampler2D uNoise,uGravel;uniform float uSeason;' + PIT)
       .replace('#include <map_fragment>', `
@@ -143,19 +144,20 @@ export function apron(pts) { // pts: rows of [x,y,z]
 export function waterMat(o = {}) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true,
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: U.uTime, uX: U.uX, uW: U.uW, uPit: U.uPit, uNoise: U.uNoise, uSun: U.uSun, uSeason: U.uSeason, cD: { value: new THREE.Color(o.deep ?? 0x0c4a52) }, cS: { value: new THREE.Color(o.shallow ?? 0x4f9c93) }, uSpeed: { value: o.speed ?? 1 }, uFoam: { value: o.foam ?? .2 }, uAlpha: { value: o.alpha ?? .85 }, uLevel: { value: 0 }, uDrop: { value: o.drop ?? 0 }, uScale: { value: o.scale ?? 1 }, uRiver: { value: o.river ? 1 : 0 }, uGlow: { value: o.glow ?? 0 } },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: U.uTime, uX: U.uX, uW: U.uW, uPit: U.uPit, uPit2: U.uPit2, uNoise: U.uNoise, uSun: U.uSun, uSeason: U.uSeason, cD: { value: new THREE.Color(o.deep ?? 0x0c4a52) }, cS: { value: new THREE.Color(o.shallow ?? 0x4f9c93) }, uSpeed: { value: o.speed ?? 1 }, uFoam: { value: o.foam ?? .2 }, uAlpha: { value: o.alpha ?? .85 }, uLevel: { value: 0 }, uDrop: { value: o.drop ?? 0 }, uScale: { value: o.scale ?? 1 }, uRiver: { value: o.river ? 1 : 0 }, uGlow: { value: o.glow ?? 0 }, uCut: { value: o.cut ?? 0 }, uDry: { value: o.dry ?? .2 }, uCalm: { value: o.calm ?? 0 } },
     vertexShader: `uniform float uSeason,uDrop,uLevel;varying vec2 vUv2;varying vec3 vWP;
 #include <fog_pars_vertex>
 void main(){vUv2=uv;vec4 w=modelMatrix*vec4(position,1.);w.y-=(1.-uSeason)*uDrop-uLevel;vWP=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
-    fragmentShader: `uniform float uTime,uSpeed,uFoam,uAlpha,uScale,uRiver,uSeason,uGlow;uniform vec3 cD,cS,uSun;uniform sampler2D uNoise;varying vec2 vUv2;varying vec3 vWP;
+    fragmentShader: `uniform float uTime,uSpeed,uFoam,uAlpha,uScale,uRiver,uSeason,uGlow,uCut,uDry,uCalm;uniform vec3 cD,cS,uSun;uniform sampler2D uNoise;varying vec2 vUv2;varying vec3 vWP;
 ${PIT}
 #include <fog_pars_fragment>
 void main(){
+ if(uCut>.5&&inPit(vWP.xz)>.5)discard;
  vec2 f=vec2(vUv2.x*uScale,vUv2.y*uScale*.36);float t=uTime*uSpeed;
  vec4 a=texture2D(uNoise,f/23.+vec2(0.,-t*.016)),b=texture2D(uNoise,f/9.7+vec2(.3,-t*.034)),c=texture2D(uNoise,vec2(f.x*.93+f.y*.2,f.y)/4.3+vec2(.7,-t*.07));
- float h=a.r*.5+b.g*.32+c.b*.18;vec3 n=normalize(vec3((a.g-.5)*.55+(b.r-.5)*.6+(c.r-.5)*.4,1.,(a.b-.5)*.55+(b.b-.5)*.6+(c.g-.5)*.4));
+ float h=a.r*.5+b.g*.32+c.b*.18;vec3 n=normalize(vec3((a.g-.5)*.55+(b.r-.5)*.6+(c.r-.5)*.4,1.+uCalm*3.5,(a.b-.5)*.55+(b.b-.5)*.6+(c.g-.5)*.4));
  vec3 V=normalize(cameraPosition-vWP);float fr=.04+.96*pow(1.-max(dot(n,V),0.),4.);
  vec3 R=reflect(-V,n);vec3 sky=mix(vec3(.62,.74,.78),vec3(.20,.42,.62),clamp(R.y,0.,1.));
  float e=abs(vUv2.x)/max(.001,1.);
@@ -163,7 +165,7 @@ void main(){
  float sp=pow(max(dot(R,normalize(uSun)),0.),90.);col+=vec3(1.,.95,.82)*sp*.9;
  float foam=smoothstep(.60,.74,b.r*.55+c.g*.45+uFoam*.12)*uFoam;col=mix(col,vec3(.9,.95,.94),foam);
  float al=uAlpha;
- if(uRiver>.5){float w=mix(.2,.98,uSeason)+(a.r-.5)*.5;al*=1.-smoothstep(w-.18,w,abs(vUv2.x)/17.);al*=mix(.7,1.,uSeason);if(inPit(vWP.xz)>.5)al*=.16;}
+ if(uRiver>.5){float w=mix(uDry,.98,uSeason)+(a.r-.5)*.5;al*=1.-smoothstep(w-.18,w,abs(vUv2.x)/17.);al*=mix(.7,1.,uSeason);if(inPit(vWP.xz)>.5)al*=.16;}
  col+=uGlow*cS*.6;
  gl_FragColor=vec4(col,al);
  #include <tonemapping_fragment>

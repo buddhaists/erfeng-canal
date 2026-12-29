@@ -1,7 +1,7 @@
 {
-  "name": "飛越二峰圳｜屏東來義 3D 地景導覽",
+  "name": "飛越二峰圳與屏東地下水銀行",
   "short_name": "飛越二峰圳",
-  "description": "以真實地形高程飛越屏東縣來義鄉二峰圳，認識百年伏流水工程與排灣族部落人文。",
+  "description": "以真實地形高程飛越屏東縣來義鄉二峰圳，認識百年伏流水工程、大潮州人工湖、高屏溪伏流水網與排灣族部落人文。",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
@@ -12,6 +12,10 @@
   "background_color": "#12302f",
   "theme_color": "#12302f",
   "categories": ["education", "travel"],
+  "shortcuts": [
+    { "name": "大潮州人工湖", "url": "./index.html?s=lake" },
+    { "name": "高屏溪流域全景", "url": "./index.html?s=basin" }
+  ],
   "icons": [
     { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
