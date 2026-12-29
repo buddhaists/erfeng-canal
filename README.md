@@ -224,6 +224,8 @@ manifest.json           PWA 設定
 sw.js                   Service Worker（離線快取）
 .nojekyll               讓 GitHub Pages 原樣提供檔案
 README.md
+LICENSE                 程式碼授權（MIT）
+LICENSE-CONTENT.md      授權範圍與教材文字授權（CC BY-NC-SA 4.0）
 css/style.css           版面與響應式設計
 js/
   main.js               啟動、模式切換、卡片、分水控制台、儀表板、主迴圈
@@ -272,7 +274,7 @@ tools/
 - **安裝**：Android 與電腦版 Chrome、Edge 從網址列或選單選「安裝」；iPhone、iPad 用 Safari 的「分享 → 加入主畫面」。
 - **離線**：第一次連線開啟並載入完成後，全部檔案（約 2.9 MB）會存在裝置裡。
 - **條件**：需要 HTTPS（GitHub Pages 已提供）或 localhost。
-- **更新**：每次修改檔案後，把 `sw.js` 第一段的 `erfeng-v2` 改成 `erfeng-v3`，依此類推。使用者重新開啟一到兩次後就會看到新版。
+- **更新**：每次修改檔案後，把 `sw.js` 第一段的 `erfeng-v3` 改成 `erfeng-v4`，依此類推。使用者重新開啟一到兩次後就會看到新版。
 - **新增檔案**：同時加進 `sw.js` 的 `CORE` 清單。清單中只要有一個檔案不存在，離線快取就會安裝失敗。
 
 ## 十一、技術說明與效能
@@ -342,4 +344,12 @@ tools/
 - [Tone.js](https://tonejs.github.io/)：MIT
 - [GSAP](https://gsap.com/)：GSAP Standard License（免費使用，但不是 MIT；用途特殊時請查閱官方條款）
 
-3D 模型、圖示與音效由程式產生，沒有使用外部素材。程式碼與教材文字尚未指定授權，公開前請由專案擁有者決定，並自行加入 `LICENSE`。
+3D 模型、圖示與音效由程式產生，沒有使用外部素材。
+
+### 本專案的著作權與授權
+
+© 2026 buddhaists。本專案由 AI 協助製作。
+
+- **教材文字**：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant)。可以改用，但須標示出處、不作商業使用，改作後以相同方式分享。
+- **程式碼**：[MIT](LICENSE)。
+- 地圖資料與函式庫依上列各自的授權。完整範圍與標示範例見 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)。
