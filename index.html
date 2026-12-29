@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>飛越二峰圳｜屏東來義 3D 地景導覽</title>
+<meta name="description" content="以真實地形高程飛越屏東縣來義鄉二峰圳，透視河床下的伏流水、328 公尺地下堰堤與 3,436 公尺導水路，認識百年水利與排灣族部落人文。">
+<meta name="theme-color" content="#12302f">
+<meta property="og:title" content="飛越二峰圳｜屏東來義 3D 地景導覽">
+<meta property="og:description" content="看見河床下的河：百年地下堰堤、排灣族人與水的故事。">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="stylesheet" href="./css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script defer src="./vendor/gsap.min.js"></script>
+<script defer src="./vendor/tone.js"></script>
+<script type="module" src="./js/main.js"></script>
+</head>
+<body class="intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+<symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3zM9 15a3 3 0 0 0 3 3"/></symbol>
+<symbol id="i-pano" viewBox="0 0 24 24"><path d="M3 18l5.5-9 4 6 2.5-3.500L21 18zM16.5 7.5a1.5 1.5 0 1 0 .01 0"/></symbol>
+<symbol id="i-learn" viewBox="0 0 24 24"><path d="M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4M4 12h16"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+</defs></svg>
+
+<canvas id="gl" aria-label="二峰圳 3D 地景，可拖曳旋轉、滾輪或雙指縮放" tabindex="0"></canvas>
+
+<header id="top" class="ui">
+  <h1>飛越二峰圳</h1>
+  <div class="segs">
+    <div class="seg" role="group" aria-label="導覽模式"><button data-mode="auto">自動導覽</button><button data-mode="free">自由探索</button></div>
+    <div class="seg" role="group" aria-label="透視模式"><button data-view="surface">地表實景</button><button data-view="under">地下剖面</button></div>
+    <div class="seg season" role="group" aria-label="水量季節"><button data-season="1">豐水期 25 萬</button><button data-season="0">枯水期 7 萬</button></div>
+  </div>
+  <nav class="tools">
+    <button id="bPano" title="回到全景"><svg><use href="#i-pano"/></svg><span>全景</span></button>
+    <button id="bVoice" title="語音導覽" aria-pressed="true"><svg><use href="#i-voice"/></svg><span>語音</span></button>
+    <button id="bSound" title="水聲與環境音" aria-pressed="true"><svg><use href="#i-water"/></svg><span>水聲</span></button>
+    <button id="bLearn" title="學習任務"><svg><use href="#i-learn"/></svg><span>學習</span></button>
+    <button id="bDash" title="儀表板"><svg><use href="#i-gauge"/></svg><span>儀表</span></button>
+    <button id="bSet" title="設定與說明"><svg><use href="#i-gear"/></svg><span>設定</span></button>
+  </nav>
+</header>
+
+<aside id="stations" class="ui panel" aria-label="飛越站點"><ol></ol></aside>
+
+<aside id="dash" class="ui" aria-label="即時儀表板">
+  <section class="panel water">
+    <h2>水情儀表 <small id="seasonTag"></small></h2>
+    <p class="big"><b id="vFlow">25.0</b><span>萬 m³／日</span></p>
+    <p class="sub"><span id="vCms"></span><span id="vPool"></span></p>
+    <canvas id="cMonth" width="560" height="170" role="img" aria-label="各月份出水量，點選可切換月份"></canvas>
+    <div class="meters">
+      <div><label>地下水位</label><div class="well"><i id="wellFill"></i><em id="wellBed">河床面</em></div><output id="vGw"></output></div>
+      <div class="clr"><label>水質清澈度</label>
+        <div class="bar"><span>伏流水</span><i><b id="bClr"></b></i><output id="vClr"></output></div>
+        <div class="bar river"><span>河面水</span><i><b id="bRiv"></b></i><output id="vRiv"></output></div>
+        <p>濁度與水位為教學模擬值</p></div>
+    </div>
+  </section>
+  <section class="panel flight">
+    <h2>飛行儀表</h2>
+    <dl><div><dt>海拔</dt><dd id="fAlt"></dd></div><div><dt>離地</dt><dd id="fAgl"></dd></div><div><dt>圳路里程</dt><dd id="fDist"></dd></div><div><dt>航向</dt><dd id="fHead"></dd></div></dl>
+    <canvas id="cMap" width="560" height="330" role="img" aria-label="站點雷達小地圖，點選站點可飛往"></canvas>
+    <canvas id="cProf" width="560" height="200" role="img" aria-label="導水路高程剖面"></canvas>
+  </section>
+</aside>
+
+<section id="narr" class="ui panel" aria-label="導覽解說">
+  <div class="bar"><i id="nProg"></i></div>
+  <div class="row"><div class="txt"><h2><span id="nNo"></span><span id="nName"></span></h2><p id="nText" aria-live="polite"></p></div></div>
+  <div class="ctl">
+    <button id="nPrev" aria-label="上一站"><svg><use href="#i-prev"/></svg></button>
+    <button id="nPlay" class="pri" aria-label="播放或暫停"><svg><use id="nPlayI" href="#i-play"/></svg></button>
+    <button id="nNext" aria-label="下一站"><svg><use href="#i-next"/></svg></button>
+    <button id="nMore" class="txtb">深入閱讀</button><button id="nQuiz" class="txtb">站點任務</button><button id="nGate" class="txtb hot" hidden aria-label="分水控制台"><span>分水控制台</span><b>閘門</b></button>
+  </div>
+</section>
+
+<section id="card" class="panel" role="dialog" aria-modal="false" aria-labelledby="cardT" hidden><button class="x" aria-label="關閉"><svg><use href="#i-close"/></svg></button><div class="body"></div></section>
+<div id="tip" hidden></div>
+
+<section id="learn" role="dialog" aria-modal="true" aria-label="學習任務" hidden><div class="sheet"><button class="x" aria-label="關閉"><svg><use href="#i-close"/></svg></button><div class="tabs" role="tablist"><button data-tab="know">認知<small>看懂水的路</small></button><button data-tab="belief">信念<small>說出我的看法</small></button><button data-tab="act">行動<small>做一件守水的事</small></button></div><div class="body"></div></div></section>
+
+<section id="intro">
+  <div class="in">
+    <p class="kick">屏東縣來義鄉．1923</p>
+    <h1>飛越二峰圳</h1>
+    <p class="lead">有一條河，藏在河床底下。<br>一百多年前，它被找到了，也被留了下來。</p>
+    <div class="go" hidden><button id="goAuto" class="pri">開始自動導覽</button><button id="goFree">自由探索</button></div>
+    <div class="load"><i></i><span>正在載入來義的山與溪…</span></div>
+    <p class="hint">建議開啟喇叭。拖曳旋轉，滾輪或雙指縮放。</p>
+  </div>
+</section>
+<noscript>本網站需要啟用 JavaScript 與 WebGL 2。</noscript>
+</body>
+</html>
