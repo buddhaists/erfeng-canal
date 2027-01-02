@@ -1,5 +1,5 @@
 // 離線快取。修改任何檔案後，請把 VERSION 加一，使用者下次開啟就會更新。
-const VERSION = 'erfeng-v4';
+const VERSION = 'erfeng-v5';
 const CORE = [
   './', './index.html', './manifest.json', './css/style.css',
   './js/main.js', './js/data.js', './js/terrain.js', './js/structures.js', './js/people.js', './js/tour.js', './js/audio.js', './js/learn.js', './js/lake.js', './js/basin.js', './js/cycle.js',
